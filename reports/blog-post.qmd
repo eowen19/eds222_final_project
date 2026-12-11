@@ -1,0 +1,84 @@
+---
+title: "Analysis of Relationship between Recorded Acreage, Mapping Method, and Fire Type"
+description: "Statistical Comparision of Accuracy of Mapping Methods on Wildland Fires Across the United States, 2021 - 2026"
+date: 12-11-2026
+author: 
+  - name: Elyse Owen
+    url: https://eowen19.github.io
+    affliation: Master of Environmental Data Science Program at the Bren School
+    affliation-url: https://ucsb-meds.github.io 
+categories: [Quarto, R, MEDS, Statistics]
+bibliography: references.bib
+citation: 
+    url: https://eowen19.github.io/posts/EDS222-blog-post/
+format:
+    html:
+        code-fold: true
+draft: false
+---
+# Introduction
+
+This blog post analysis will assess how accurate different types of map methods are, and where the variations in mapping techniques may orignate from. This analysis was initially going to focus on how fuel type influences acreage burnt, however, in evaluating the acreage burnt values, it became apparent that there was a degree of variation between the recorded GIS acres, which is typically considered to be the most accurate measurement of fire size, the recorded incident size, and the auto-calculated GIS acres. As such, the focus of this analysis shifted to understand the relationship and variation in these values. Fires must be mapped in some manner in order to have acreage recorded, however, many different mapping methods can be utilised. These variations may be due to different capabilities and technologies available to the managing teams, the terrain and size of the fire itself, as well as weather constraints or opportunities. 
+
+# About
+
+The primary statistical testing within this analysis focuses on Gamma regression, a generalised linear regression model (glm) for situations where the response variable is both positive and continuous. The Gamma regression glm is relevant here as the response variable is (GIS) acres, a variable which can only be positive and is continuous. Within the data exploration phase of this analysis, it was determined that there were some recorded wildland fires with a recorded acreage of 0.00 - given that this is unhelpful to the analysis and to make the overall data more applicable, the dataset was filtered to only included fires that burned 100.00 or more acres. 
+
+# Data Access
+
+The data used in this analysis was sourced from the National Interagency Fire Center's geospatial hub. Further details about NIFC can be found [here](). The specific dataset was the [WFIGS Interagency Fire Perimeters](), which spans from 2020 to 2026. Geographically, the data spans the United States, including Puero Rico and Guam. The shapefile that accompanies the .csv used in this analysis can be found [here](). 
+
+# Analysis
+
+## Load the libraries and data
+The original dataset contains to 43436 rows and 120 columns - many of which have no relevance to the questions of this analysis. As such, as part of the data loading process, we will select only the columns that we want. These columns include information including incident name, fire perimeter type (prescribed burn, daily perimeter, final perimeter), the map method used, GIS acres, the data created, the auto-calculated acres, the input source of the fire data, the incident size, the discovery acres, and point-of-origin protection agency, and the point-of-origin state. To remove any GIS acres equalling zero, as well as any very small fires, the dataset is also filtered to only fires that burned 100 or more (GIS) acres. The resulting dataset `fires` is 7475 rows and 11 columns. 
+```{r}
+# Load libraries
+library(tidyverse)
+# Load data
+fires <- read_csv('eds222_final_project/data/WFIGS_Interagency_Perimeters_-8039255302361386572.csv') |> 
+  select(c(poly_IncidentName, poly_FeatureCategory, poly_MapMethod, poly_GISAcres, poly_CreateDate, poly_Acres_AutoCalc, poly_Source, attr_IncidentSize, attr_DiscoveryAcres, attr_POOProtectingAgency, attr_POOState))  |> 
+  filter(poly_GISAcres >= 100.00)
+```
+
+To look at which map methods are used most frequently, a dataset is created of the map method type, GIS acres, auto-calculated acres, discovery acres, incident size, and point-of-origin protecting agency. The initial dataset includes 21 different map method types, which includes NA, Other, and Unknown among other categories. To isolate to the most commonly used methods, the dataset is further filtered to exclude methods that lack information (NA, Unknown, Other), as well as those that include typos (GPS-Walked/ Driven vs GPS-Walked/Driven) and those that were only used minimally comparatively (Modeled, Remote Sensing Derived). 
+```{r}
+# |warning: false
+# Create map type dataset
+map_type <- fires |> 
+  select(c(poly_MapMethod, poly_GISAcres, poly_Acres_AutoCalc, attr_DiscoveryAcres, attr_IncidentSize, attr_POOProtectingAgency)) |> 
+  drop_na() |> 
+  filter(!poly_MapMethod %in% c("NA", "Other", "Digitized-Other", "Unknown", "Modeled", "Digitized-Topo", "Digitized", "GPS-Walked", "GPS-Driven", "GPS-Unknown Travel Method", "GPS-Walked/Driven", "GPS-Walked/ Driven","Phone/Tablet", "Remote Sensing Derived", "Auto-generated", "Vector", "Phone/tablet", "Digitized-Image", 'Infrared Image', 'Auto-generated for InFORM'))
+unique(map_type$poly_MapMethod)  
+
+ggplot(data = map_type, mapping = aes(x = poly_MapMethod))+
+  geom_histogram(stat = 'count', color = 'darkgreen', fill = 'darkgreen') +
+  labs(
+    x = 'Map Method', 
+    y = 'Count'
+  )
+```
+The resulting dataset includes 5 map methods: mixed methods, image interpretation, hand sketch, GPS-flight, and IR(infrared) image interpretation. This makes up 1756 rows and 6 columns. In the filtering process, NA values were also dropped, as the Gamma regression equation will not be able to run with NA values present. 
+
+```{r}
+# Plot map methods to GIS acres
+ggplot(map_type, aes(x = poly_MapMethod, y = poly_GISAcres)) +
+  geom_point(
+    position = position_jitter(height = 0.9, width = 0.1),
+    shape = 21, 
+    color = 'darkgreen'
+  )+
+  labs(
+    x = "Map Method",
+    y = "GIS Acreage"
+  )
+```
+As demonstrated by both the scatter plot and the above histogram, the most predominant map method is mixed methods, followed by image interpretations, and hand sketches. Furthermore, the largest fires within the dataset are mapped with mixed methods, including 1 fire that is over 1,000,000 acres. 
+
+Following the data cleaning and data exploration, we will run the Gamma regression on GIS acres and map methods only
+```{r}
+# Run Gamma regression on GIS acres and map method only
+simple_methods_glm <- glm(poly_GISAcres ~ poly_MapMethod, family = Gamma(link = 'log'), data = map_type)
+summary(simple_methods_glm)
+```
+The output of the Gamma regression shows that 
