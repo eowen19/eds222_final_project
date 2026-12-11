@@ -2,35 +2,131 @@
 library(tidyverse)
 library(tmap)
 library(stars)
-fires <- read_csv('eds222_final_project/data/WFIGS_Interagency_Perimeters_Current_-3277732235339975013.csv')
-fire_geometry <- st_read('eds222_final_project/data/WFIGS_Interagency_Perimeters_Current_3951110944053656152/Perimeters.shp')
+fires <- read_csv('eds222_final_project/data/WFIGS_Interagency_Perimeters_-8039255302361386572.csv') |> 
+  select(c(poly_IncidentName, poly_FeatureCategory, poly_MapMethod, poly_GISAcres, poly_CreateDate, poly_DateCurrent, poly_Acres_AutoCalc, poly_Source, attr_IncidentSize, attr_DiscoveryAcres, attr_POOProtectingAgency, attr_POOState))  |> 
+  filter(poly_GISAcres >= 100.00)
+#fire_geometry <- st_read('eds222_final_project/data/WFIGS_Interagency_Perimeters_Current_3951110944053656152/Perimeters.shp')
 ```
 ```{r}
-fires <- fires |> 
-    select(-c(poly_IRWINID, poly_FORID, poly_SourceOID, poly_DeleteThis, attr_ABCDMisc, poly_FeatureAccess, poly_FeatureStatus, poly_IsVisible, attr_ContainmentDateTime, attr_ControlDateTime, attr_FinalAcres, attr_FFReportApprovedByTitle, attr_FFReportApprovedByUnit, attr_FFReportApprovedDate, attr_FireDepartmentID, attr_FireMgmtComplexity, attr_FireOutDateTime, attr_IncidentTypeKind, attr_InitialResponseAcres, attr_InitialResponseDateTime, attr_IsFireCauseInvestigated, attr_IsFireCodeRequested, attr_IsReimbursable, attr_POOJurisdictUnitParentUnit, attr_POOLegalDescQtr, attr_POOLegalDescQtrQtr, attr_SourceOID, attr_ADSPermissionState, attr_CreatedBySystem, attr_FireStrategyConfinePercent, attr_FireStrategyFullSuppPrcnt, attr_FireStrategyMonitorPercent, attr_FireStrategyPointZonePrcnt, attr_FSJobCode, attr_FSOverrideCode, attr_ICS209ReportDateTime, attr_ICS209RptForTimePeriodFrom, attr_ICS209RptForTimePeriodTo, attr_ICS209ReportStatus, attr_IrwinID, attr_IsFSAssisted, attr_IsMultiJurisdictional, attr_IsTrespass, attr_LocalIncidentIdentifier, attr_ModifiedBySystem, attr_PercentPerimToBeContained, attr_POOFips, attr_POOLegalDescPrincipalMerid, attr_POOLegalDescRange, attr_POOLegalDescSection, attr_POOLegalDescTownship, attr_POOPredictiveServiceAreaID, attr_PredominantFuelGroup, attr_PredominantFuelModel, attr_UniqueFireIdentifier, attr_FORID, attr_WFDSSDecisionStatus, attr_EstimatedFinalCost, attr_OrganizationalAssessment, attr_StratDecisionPublishDate, attr_CreatedOnDateTime_dt, attr_ModifiedOnDateTime_dt, attr_Source, attr_ActiveFireCandidate, attr_IsCpxChild, attr_CpxName, attr_CpxID, attr_SourceGlobalID, GlobalID, attr_DispatchCenterID, attr_EstimatedCostToDate)) |> 
-    rename(
-    incident_name = poly_IncidentName, gis_acres = poly_GISAcres, fire_behaviour_general = attr_FireBehaviorGeneral, fire_behaviour_1 = attr_FireBehaviorGeneral1, fire_behaviour_2 = attr_FireBehaviorGeneral2, fire_behaviour_3 = attr_FireBehaviorGeneral3, fire_cause = attr_FireCause, gacc = attr_GACC, discovery_acres = attr_DiscoveryAcres, fire_cause_general = attr_FireCauseGeneral, fire_cause_specific = attr_FireCauseSpecific, fire_code = attr_FireCode,
-    incident_management_type = attr_IncidentManagementOrg, short_description = attr_IncidentShortDescription, incident_type = attr_IncidentTypeCategory, initial_latitude = attr_InitialLatitude, initial_longitude = attr_InitialLongitude, unified_command = attr_IsUnifiedCommand, percent_contained = attr_PercentContained, jurisdiction_agency = attr_POOJurisdictionalAgency, jurisdiction_unit = attr_POOJurisdictionalUnit, landowner = attr_POOLandownerCategory, landowner_kind = attr_POOLandownerKind, fire_type = poly_FeatureCategory, map_method = poly_MapMethod, date_created = poly_CreateDate, date_current = poly_DateCurrent, polygon_date_time = poly_PolygonDateTime, auto_calc_acres = poly_Acres_AutoCalc, source = poly_Source, calculated_acres = attr_CalculatedAcres,
-    incident_size = attr_IncidentSize, discovery_date_time = attr_FireDiscoveryDateTime,
-    name = attr_IncidentName, city = attr_POOCity, county = attr_POOCounty, 
-    origin_dispatch_id = attr_POODispatchCenterID, protecting_agency = attr_POOProtectingAgency, 
-    protecting_unit = attr_POOProtectingUnit, state = attr_POOState, primary_fuel_model = attr_PrimaryFuelModel, secondary_fuel_model = attr_SecondaryFuelModel, 
-    total_personnel = attr_TotalIncidentPersonnel, shape_area = Shape__Area, 
-    shape_length = Shape__Length, complexity_level = attr_IncidentComplexityLevel)
-```
-```{r}
-fire_fuel <- fires |> 
-  select(c(incident_name, gis_acres, gacc, jurisdiction_agency, jurisdiction_unit, county, state, primary_fuel_model, secondary_fuel_model))
-```
-```{r}
-fire_behaviour <- fires |> 
-  select(c(incident_name, fire_behaviour_general, fire_behaviour_1, fire_behaviour_2, fire_behaviour_3, gis_acres, jurisdiction_agency, state, ))
+ggplot(data = fires, aes(x = poly_MapMethod, y = poly_GISAcres, color = attr_POOState))+
+    geom_point()
+ggplot(data = fires, mapping = aes(x = poly_MapMethod))+
+  geom_histogram(stat = 'count')
+
+ggplot(data = fires, mapping = aes(x = poly_FeatureCategory))+
+  geom_histogram(stat = 'count')
+
+unique(fires$poly_MapMethod)
+
+mean(fires$poly_GISAcres)
+max(fires$poly_GISAcres)
+min(fires$poly_GISAcres)
+n_distinct(fires$attr_POOState, na.rm = TRUE)
+n_distinct(fires$attr_POOProtectingAgency, na.rm = TRUE)
+n_distinct(fires$poly_Source, na.rm = TRUE)
+n_distinct(fires$poly_FeatureCategory, na.rm = TRUE)
 ```
 
 ```{r}
-fire_by_location <- fires |> 
-    select(c(incident_name, city, county, state, gacc))
+map_type <- fires |> 
+  select(c(poly_MapMethod, poly_GISAcres, poly_Acres_AutoCalc, attr_DiscoveryAcres, attr_IncidentSize, attr_POOProtectingAgency)) |> 
+  drop_na() |> 
+  filter(!poly_MapMethod %in% c("NA", "Other", "Digitized-Other", "Unknown", "Modeled", "Digitized-Topo", "Digitized", "GPS-Walked", "GPS-Driven", "GPS-Unknown Travel Method", "GPS-Walked/Driven", "GPS-Walked/ Driven","Phone/Tablet", "Remote Sensing Derived", "Auto-generated", "Vector", "Phone/tablet", "Digitized-Image"))
+unique(map_type$poly_MapMethod)  
+
+ggplot(data = map_type, mapping = aes(x = poly_MapMethod))+
+  geom_histogram(stat = 'count')
 ```
+```{r}
+fire_type <- fires |> 
+  select(c(poly_FeatureCategory, poly_GISAcres, poly_Acres_AutoCalc, attr_DiscoveryAcres, attr_IncidentSize, attr_POOState)) |> 
+  drop_na()
+
+ggplot(data = fire_type, mapping = aes(x = poly_FeatureCategory))+
+  geom_histogram(stat = 'count')
+```
+
+```{r}
+ggplot(data = map_type, mapping = aes(x = poly_MapMethod))+
+  geom_histogram(stat = 'count')
+
+ggplot(map_type, aes(x = poly_GISAcres, y = poly_Acres_AutoCalc, color = poly_MapMethod)) +
+  geom_point(
+    position = position_jitter(height = 0.1, width = 0),
+    shape = 21,
+    alpha = 0.5
+  )
+
+ggplot(map_type, aes(x = poly_GISAcres, y = attr_IncidentSize, color = poly_MapMethod)) +
+  geom_point(
+    position = position_jitter(height = 0.1, width = 0),
+    shape = 21,
+    alpha = 0.5
+  )
+
+min(map_type$poly_GISAcres)
+```
+
+```{r}
+simple_methods_glm <- glm(poly_GISAcres ~ poly_MapMethod, family = Gamma(link = 'log'), data = map_type)
+summary(simple_methods_glm)
+```
+
+```{r}
+incident_size_glm <- glm(poly_GISAcres ~ poly_MapMethod + attr_IncidentSize, family = Gamma(link = 'log'), data = map_type)
+summary(incident_size_glm)
+```
+
+```{r}
+fire_maps <- fires |> 
+  select(c(poly_MapMethod, poly_GISAcres, poly_Acres_AutoCalc, attr_DiscoveryAcres, attr_IncidentSize, attr_POOProtectingAgency, poly_FeatureCategory)) |> 
+  drop_na() |> 
+  filter(!poly_MapMethod %in% c("NA", "Other", "Digitized-Other", "Unknown", "Modeled", "Digitized-Topo", "Digitized", "GPS-Walked", "GPS-Driven", "GPS-Unknown Travel Method", "GPS-Walked/Driven", "GPS-Walked/ Driven","Phone/Tablet", "Remote Sensing Derived", "Auto-generated", "Vector", "Phone/tablet", "Digitized-Image"))
+
+ggplot(fire_maps, aes(x = poly_FeatureCategory, y = poly_GISAcres, color = poly_MapMethod)) +
+  geom_point(
+    position = position_jitter(height = 0.5, width = 0.1),
+    shape = 21,
+    alpha = 0.5
+  ) +
+  labs(
+    x = "Fire Type",
+    y = "Acreage"
+  )
+```
+
+```{r}
+map_to_type_glm <- glm(poly_GISAcres ~ poly_MapMethod + poly_FeatureCategory, family = Gamma(link = 'log'), data = fire_maps)
+summary(map_to_type_glm)
+```
+
+```{r}
+ggplot(acres_by_region, aes(x = gis_acres, y = primary_fuel_model, color = gacc)) +
+  geom_point(
+    position = position_jitter(height = 0.1, width = 0),
+    shape = 21,
+    alpha = 0.5
+  ) +
+  labs(
+    x = "Acreage",
+    y = "Primary Fuel"
+  )
+```
+
+```{r}
+fuel_model_glm <- glm(gis_acres ~ gacc + primary_fuel_model, family = Gamma(link = 'log'), data = acres_by_region)
+summary(fuel_model_glm)
+```
+
+
+
+
+
+
+
+
+
+
 
 ```{r}
 ggplot(data = fires, aes(x = fire_behaviour_general, y = gis_acres, color = state))+
@@ -44,12 +140,4 @@ ggplot(data = fire_fuel, mapping = aes(x = gacc, y = gis_acres, color = primary_
 
 ggplot(data = fire_fuel, mapping = aes(x = gacc, y = gis_acres, color = secondary_fuel_model))+
   geom_point(position = position_jitter(height = 0.5, width = 0),size = 2)
-```
-
-```{r}
-acres_by_region <- fires |> 
-  summarise(mean_acreage = mean(gis_acres), .by = gacc)
-```
-
-```{r}
 ```
