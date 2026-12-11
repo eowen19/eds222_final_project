@@ -48,7 +48,7 @@ To look at which map methods are used most frequently, a dataset is created of t
 map_type <- fires |> 
   select(c(poly_MapMethod, poly_GISAcres, poly_Acres_AutoCalc, attr_DiscoveryAcres, attr_IncidentSize, attr_POOProtectingAgency)) |> 
   drop_na() |> 
-  filter(!poly_MapMethod %in% c("NA", "Other", "Digitized-Other", "Unknown", "Modeled", "Digitized-Topo", "Digitized", "GPS-Walked", "GPS-Driven", "GPS-Unknown Travel Method", "GPS-Walked/Driven", "GPS-Walked/ Driven","Phone/Tablet", "Remote Sensing Derived", "Auto-generated", "Vector", "Phone/tablet", "Digitized-Image", 'Infrared Image', 'Auto-generated for InFORM'))
+  filter(!poly_MapMethod %in% c("NA", "Other", "Digitized-Other", "Unknown", "Modeled", "Digitized-Topo", "Digitized", "GPS-Walked", "GPS-Driven", "GPS-Unknown Travel Method", "GPS-Walked/Driven", "GPS-Walked/ Driven","Phone/Tablet", "Remote Sensing Derived", "Auto-generated", "Vector", "Phone/tablet", "Digitized-Image", "Infrared Image", "Auto-generated for InFORM"))
 unique(map_type$poly_MapMethod)  
 
 ggplot(data = map_type, mapping = aes(x = poly_MapMethod))+
@@ -69,8 +69,9 @@ ggplot(map_type, aes(x = poly_MapMethod, y = poly_GISAcres)) +
     color = 'darkgreen'
   )+
   labs(
-    x = "Map Method",
-    y = "GIS Acreage"
+    x = 'Map Method',
+    y = 'GIS Acreage', 
+    title = 'GIS Acreage by Mapping Methods'
   )
 ```
 As demonstrated by both the scatter plot and the above histogram, the most predominant map method is mixed methods, followed by image interpretations, and hand sketches. Furthermore, the largest fires within the dataset are mapped with mixed methods, including 1 fire that is over 1,000,000 acres. 
@@ -81,4 +82,31 @@ Following the data cleaning and data exploration, we will run the Gamma regressi
 simple_methods_glm <- glm(poly_GISAcres ~ poly_MapMethod, family = Gamma(link = 'log'), data = map_type)
 summary(simple_methods_glm)
 ```
-The output of the Gamma regression shows that 
+The output of the Gamma regression shows that there is a negative relationship between hand sketches or image interpretations as the primary map method and GIS acres. Conversely, there is a slightly positive relationship between IR image interpretation and mixed mapping methods as the primary map methods and GIS acres. Overall, however, this model does not provide a complete or adequate understanding of the interactions within the data, and thus the model must be built upon. 
+
+
+```{r}
+# Create dataset of map methods with acreage and fire type
+fire_maps <- fires |> 
+  select(c(poly_MapMethod, poly_GISAcres, poly_Acres_AutoCalc, attr_DiscoveryAcres, attr_IncidentSize, attr_POOProtectingAgency, poly_FeatureCategory)) |> 
+  drop_na() |> 
+  filter(!poly_MapMethod %in% c("NA", "Other", "Digitized-Other", "Unknown", "Modeled", "Digitized-Topo", "Digitized", "GPS-Walked", "GPS-Driven", "GPS-Unknown Travel Method", "GPS-Walked/Driven", "GPS-Walked/ Driven","Phone/Tablet", "Remote Sensing Derived", "Auto-generated", "Vector", "Phone/tablet", "Digitized-Image", "Infrared Image", "Auto-generated for InFORM"))
+
+ggplot(fire_maps, aes(x = poly_FeatureCategory, y = poly_GISAcres, color = poly_MapMethod)) +
+  geom_point(
+    position = position_jitter(height = 0.9, width = 0.1),
+    shape = 20) +
+  labs(
+    x = 'Fire Type',
+    y = 'Acreage', 
+    color = 'Mapping Method',
+    title = 'GIS Acreage by Fire Type and Mapping Methods'
+  )
+```
+The primary type of fire perimeter is the Wildfire Daily Perimeter; there is also the most variety is acreage size within the Daily Perimeter grouping. There are fewer prescribed fires within the data, which is not surprising given that prescribed fires are typically fairly small, and even larger prescribed fires will not be nearly as large as spontaneous wildfires. The difference in the Daily Fire Perimeters and the Final Fire Perimeters is more likely due to differences in data tracking and updating, rather than implying that some fires are still ongoing (some may be, but not to this extent). This hints to an issue that can be seen extensively in the point-of-origin protecting agency and the variations in the acronyms used - the source for the data, NIFC, collects and manages the databases, but does not necessarily streamline or set guidelines for initial data entry; that is left primarily up to the various agencies as the manage individual fires across the United States. 
+
+To understand the connections between GIS acres when fire type is included, a second Gamma regression will be conducted under the same conditions as the initial one, but with fire type (as poly_FeatureCategory). 
+```{r}
+fire_type_glm <- glm(poly_GISAcres ~ poly_FeatureCategory, family = Gamma(link = 'log'), data = fire_maps)
+summary(fire_type_glm)
+```
