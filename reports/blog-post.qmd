@@ -20,6 +20,8 @@ This blog post analysis will assess how accurate different types of map methods 
 
 The primary statistical testing within this analysis focuses on Gamma regression, a generalised linear regression model (glm) for situations where the response variable is both positive and continuous. The Gamma regression glm is relevant here as the response variable is (GIS) acres, a variable which can only be positive and is continuous. Within the data exploration phase of this analysis, it was determined that there were some recorded wildland fires with a recorded acreage of 0.00 - given that this is unhelpful to the analysis and to make the overall data more applicable, the dataset was filtered to only included fires that burned 100.00 or more acres. 
 
+This blog post can be found [here](https://eowen19.github.io/eds222_final_project/reports/blog-post.html)
+
 # Data Access
 
 The data used in this analysis was sourced from the National Interagency Fire Center's Open Data Site. Further details about NIFC can be found [here](https://data-nifc.opendata.arcgis.com/). The specific dataset was the [WFIGS Interagency Fire Perimeters](https://data-nifc.opendata.arcgis.com/datasets/5e72b1699bf74eefb3f3aff6f4ba5511/explore?location=82.888831%2C158.620605%2C5), which spans from 2020 to 2026. Geographically, the data spans the United States, including Puero Rico and Guam. The shapefile that accompanies the .csv used in this analysis can be found [here](https://data-nifc.opendata.arcgis.com/datasets/5e72b1699bf74eefb3f3aff6f4ba5511/explore?location=82.888831%2C158.620605%2C5). 

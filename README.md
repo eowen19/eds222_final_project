@@ -2,7 +2,7 @@
 A repo to house the work for the final project of EDS222: Statistics for Environmental Data Science
 
 # About
-
+The blog page for this analysis can be found [here](https://eowen19.github.io/eds222_final_project/reports/blog-post.html). The topic of this analysis is acreage burnt in wildfires and how the method of mapping each fire influences the total accuracy of the acreage burnt value. The analysis looks at the relationship between GIS acres, as an accepted metric of fire size, comparative to other interpretations of acreage (auto-calculated, incident size) when compared to different mapping methods. 
 
 # Organisation
 This repo is organised in the following manner:
