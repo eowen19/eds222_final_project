@@ -118,6 +118,8 @@ This iteration of the Gamma regression indicates a more positive relationship be
 To understand if there is a significant relationship between the mapping method and GIS acres when including other acreage factors, we will look at how the auto calculated acres, incident size, and discovery size contribute to the relationship between mapping method and GIS acres. Given the definitions within the data, there should be minimal variation between GIS acres, auto-calculated acres, and incident size; however, initial data exploration did suggest some variations across the data. 
 
 ```{r}
+# |warning: false
+# |messages: false
 ggplot(fire_maps, aes(x = poly_GISAcres, y = poly_Acres_AutoCalc, color = poly_MapMethod)) +
   geom_point(
     position = position_jitter(height = 0.9, width = 0.1),
@@ -133,4 +135,26 @@ auto_glm <- glm(poly_GISAcres ~ poly_MapMethod * poly_Acres_AutoCalc,
 family = Gamma(link = 'log'), data = fire_maps)
 summary(auto_glm)
 ```
-This scatter plot and Gamma regression indicate that there is a significant relationship between GIS acres, map methods, and auto-calculated areas, which follows logically regardless of the initial indicators. 
+This scatter plot and Gamma regression indicate that there is a significant relationship between GIS acres, map methods, and auto-calculated areas, which follows logically regardless of the initial indicators. We will now re-create the same analysis, only using incident size in place of auto-calculated acreage. 
+
+```{r}
+# |warning: false
+# |messages: false
+ggplot(fire_maps, aes(x = poly_GISAcres, y = attr_IncidentSize, color = poly_MapMethod)) +
+  geom_point(
+    position = position_jitter(height = 0.9, width = 0.1),
+    shape = 20) +
+  labs(
+    x = 'GIS Acres',
+    y = 'Incident Size', 
+    color = 'Mapping Method',
+    title = 'Incident Size by GIS Acreage and Mapping Methods'
+  )
+
+incident_glm <- glm(poly_GISAcres ~ poly_MapMethod * attr_IncidentSize, 
+family = Gamma(link = 'log'), data = fire_maps)
+summary(incident_glm)
+```
+
+The output of the second Gamma regression indicates a similiar relationship, with a slightly negative relationship between mapping method and incident size, but an overall positive relationship between GIS acres and mapping method, as well as GIS acres and incident size. The accompanying scatter plot presents a similiar relationship. The p-value of the intercept is greater than 0.05, indicating that the relationship between variables is not due to chance.
+
