@@ -1,13 +1,2 @@
-project:
-  type: website
-  output-dir: docs
-
-website:
-  title: "EDS222 - Final Project"
-
-format:
-  html:
-    theme: styles.scss
-    css: styles.css
-    toc: true
-    page-layout: full
+project: 
+  output-dir: ../docs

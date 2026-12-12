@@ -3,6 +3,7 @@
 .Rapp.history
 
 /data
+/R
 # Session Data files
 .RData
 .RDataTmp

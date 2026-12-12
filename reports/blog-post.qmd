@@ -9,7 +9,6 @@ author:
     affliation-url: https://ucsb-meds.github.io 
 categories: [Quarto, R, MEDS, Statistics]
         code-fold: true
-draft: false
 ---
 # Introduction
 
@@ -30,8 +29,9 @@ The original dataset contains to 43436 rows and 120 columns - many of which have
 ```{r}
 # Load libraries
 library(tidyverse)
+library(here)
 # Load data
-fires <- read_csv('data/WFIGS_Interagency_Perimeters_-8039255302361386572.csv') |> 
+fires <- read_csv(here::here('data/WFIGS_Interagency_Perimeters_-8039255302361386572.csv')) |> 
   select(c(poly_IncidentName, poly_FeatureCategory, poly_MapMethod, poly_GISAcres, poly_CreateDate, poly_Acres_AutoCalc, poly_Source, attr_IncidentSize, attr_DiscoveryAcres, attr_POOProtectingAgency, attr_POOState))  |> 
   filter(poly_GISAcres >= 100.00)
 ```
