@@ -160,6 +160,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(poly_GISAcres <span class="sc">&gt;=</span> <span class="fl">100.00</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<p>The following DAG was created to better visualise the relationships between the variables:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dag.jpg" class="img-fluid figure-img"></p>
+<figcaption>GIS Acres DAG</figcaption>
+</figure>
+</div>
 <p>To look at which map methods are used most frequently, a dataset is created of the map method type, GIS acres, auto-calculated acres, discovery acres, incident size, and point-of-origin protecting agency. The initial dataset includes 21 different map method types, which includes NA, Other, and Unknown among other categories. To isolate to the most commonly used methods, the dataset is further filtered to exclude methods that lack information (NA, Unknown, Other), as well as those that include typos (GPS-Walked/ Driven vs GPS-Walked/Driven) and those that were only used minimally comparatively (Modeled, Remote Sensing Derived).</p>
 <div class="cell">
 <details class="code-fold">
