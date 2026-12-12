@@ -114,3 +114,9 @@ fire_type_glm <- glm(poly_GISAcres ~ poly_FeatureCategory, family = Gamma(link =
 summary(fire_type_glm)
 ```
 This iteration of the Gamma regression indicates a more positive relationship between fire type and GIS acres, however, this is unsurprising given our previous discussion regarding prescribed fire acreage to daily wildland fire perimeters. 
+
+To understand if there is a significant relationship between the mapping method and GIS acres when including other acreage factors, we will look at how the auto calculated acres, incident size, and discovery size contribute to the relationship between mapping method and GIS acres. Given the definitions within the data, there should be minimal variation between GIS acres, auto-calculated acres, and incident size; however, initial data exploration did suggest some variations across the data. 
+
+```{r}
+
+```
