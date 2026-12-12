@@ -8,6 +8,8 @@ author:
     affliation: Master of Environmental Data Science Program at the Bren School
     affliation-url: https://ucsb-meds.github.io 
 categories: [Quarto, R, MEDS, Statistics]
+format:
+    html:
         code-fold: true
 ---
 # Introduction
@@ -20,13 +22,16 @@ The primary statistical testing within this analysis focuses on Gamma regression
 
 # Data Access
 
-The data used in this analysis was sourced from the National Interagency Fire Center's geospatial hub. Further details about NIFC can be found [here](). The specific dataset was the [WFIGS Interagency Fire Perimeters](), which spans from 2020 to 2026. Geographically, the data spans the United States, including Puero Rico and Guam. The shapefile that accompanies the .csv used in this analysis can be found [here](). 
+The data used in this analysis was sourced from the National Interagency Fire Center's Open Data Site. Further details about NIFC can be found [here](https://data-nifc.opendata.arcgis.com/). The specific dataset was the [WFIGS Interagency Fire Perimeters](https://data-nifc.opendata.arcgis.com/datasets/5e72b1699bf74eefb3f3aff6f4ba5511/explore?location=82.888831%2C158.620605%2C5), which spans from 2020 to 2026. Geographically, the data spans the United States, including Puero Rico and Guam. The shapefile that accompanies the .csv used in this analysis can be found [here](https://data-nifc.opendata.arcgis.com/datasets/5e72b1699bf74eefb3f3aff6f4ba5511/explore?location=82.888831%2C158.620605%2C5). 
 
 # Analysis
 
 ## Load the libraries and data
 The original dataset contains to 43436 rows and 120 columns - many of which have no relevance to the questions of this analysis. As such, as part of the data loading process, we will select only the columns that we want. These columns include information including incident name, fire perimeter type (prescribed burn, daily perimeter, final perimeter), the map method used, GIS acres, the data created, the auto-calculated acres, the input source of the fire data, the incident size, the discovery acres, and point-of-origin protection agency, and the point-of-origin state. To remove any GIS acres equalling zero, as well as any very small fires, the dataset is also filtered to only fires that burned 100 or more (GIS) acres. The resulting dataset `fires` is 7475 rows and 11 columns. 
 ```{r}
+#| warning: false
+#| messages: false
+#| output: false
 # Load libraries
 library(tidyverse)
 library(here)
@@ -39,6 +44,7 @@ fires <- read_csv(here::here('data/WFIGS_Interagency_Perimeters_-803925530236138
 To look at which map methods are used most frequently, a dataset is created of the map method type, GIS acres, auto-calculated acres, discovery acres, incident size, and point-of-origin protecting agency. The initial dataset includes 21 different map method types, which includes NA, Other, and Unknown among other categories. To isolate to the most commonly used methods, the dataset is further filtered to exclude methods that lack information (NA, Unknown, Other), as well as those that include typos (GPS-Walked/ Driven vs GPS-Walked/Driven) and those that were only used minimally comparatively (Modeled, Remote Sensing Derived). 
 ```{r}
 # |warning: false
+# |messages: false
 # Create map type dataset
 map_type <- fires |> 
   select(c(poly_MapMethod, poly_GISAcres, poly_Acres_AutoCalc, attr_DiscoveryAcres, attr_IncidentSize, attr_POOProtectingAgency)) |> 
@@ -56,6 +62,8 @@ ggplot(data = map_type, mapping = aes(x = poly_MapMethod))+
 The resulting dataset includes 5 map methods: mixed methods, image interpretation, hand sketch, GPS-flight, and IR(infrared) image interpretation. This makes up 1756 rows and 6 columns. In the filtering process, NA values were also dropped, as the Gamma regression equation will not be able to run with NA values present. 
 
 ```{r}
+# |warning: false
+# |messages: false
 # Plot map methods to GIS acres
 ggplot(map_type, aes(x = poly_MapMethod, y = poly_GISAcres)) +
   geom_point(
